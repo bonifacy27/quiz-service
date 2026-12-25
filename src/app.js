@@ -20,6 +20,8 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 app.set("io", io);
+app.set("trust proxy", "loopback");
+app.disable("x-powered-by");
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
@@ -29,7 +31,7 @@ app.use(session({
   secret: config.sessionSecret,
   resave: false,
   saveUninitialized: false,
-  cookie: { httpOnly: true }
+  cookie: { httpOnly: true, secure: true, sameSite: "lax" }
 }));
 
 app.use(express.static(path.resolve(process.cwd(), "public")));
@@ -42,7 +44,7 @@ registerGameSocket(io);
 
 ensureExtendedGameSchema()
   .then(() => {
-    server.listen(config.port, () => {
+    server.listen(config.port, "127.0.0.1", () => {
       console.log(`Quiz service started on http://localhost:${config.port}`);
     });
   })
